@@ -12,7 +12,7 @@
 
 Após ativar o **GitHub Pages** nas configurações deste repositório (`Settings > Pages > Deploy from branch: main`), o portfólio completo e interativo ficará acessível diretamente no navegador — sem necessidade de backend ou instalação:
 
-`https://<SEU-USUARIO>.github.io/<NOME-DO-REPOSITORIO>/`
+`https://ThalesMartins1995.github.io/suite-operacional-logistica/`
 
 ---
 
