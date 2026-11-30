@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Thales Martins" />
+  <title>Thales Martins | Suíte de Ferramentas Operacionais & Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #dde3ec;
+      --border-strong: #c5cedb;
+      --ink: #0f172a;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --ok: #047857;
+      --ok-soft: #ecfdf5;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --danger: #b91c1c;
+      --danger-soft: #fef2f2;
+      --radius: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: #0f172a;
+      color: #f8fafc;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 24px;
+      min-height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 6px;
+      background: #1d4ed8;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      letter-spacing: 0.04em;
+    }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 12px; color: #94a3b8; }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #cbd5e1;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover { color: #ffffff; background: rgba(255,255,255,0.06); }
+    .nav-btn.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #334155;
+    }
+
+    .nav-link-ext {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #0a66c2;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .nav-link-ext:hover { background: #004182; }
+    .footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Compliance Banner */
+    .compliance-strip {
+      background: #eff6ff;
+      border-bottom: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      font-size: 12.5px;
+      padding: 8px 24px;
+      text-align: center;
+    }
+    .compliance-strip strong { font-weight: 600; }
+
+    /* Container */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15px; font-weight: 700; color: var(--ink); }
+    .card-subtitle { font-size: 12.5px; color: var(--ink-subtle); margin-top: 2px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-ops { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+
+    @media (max-width: 1024px) {
+      .grid-ops { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .container { padding: 16px; }
+    }
+
+    /* Overview Hero */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+    .hero h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .hero p { max-width: 720px; color: var(--ink-muted); font-size: 14.5px; }
+    .hero-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+    .badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--ink-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { background: var(--surface-alt); border-color: #94a3b8; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    /* KPI Box */
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi-meta { font-size: 12px; color: var(--ink-muted); margin-top: 4px; }
+    .kpi.status-ok { border-left: 4px solid var(--ok); }
+    .kpi.status-warn { border-left: 4px solid var(--warn); }
+    .kpi.status-danger { border-left: 4px solid var(--danger); }
+    .kpi.status-neutral { border-left: 4px solid var(--accent); }
+
+    /* Shift Selector */
+    .shift-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+    }
+    .shift-group { display: flex; gap: 6px; }
+    .shift-pill {
+      padding: 7px 16px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .shift-pill.active {
+      background: #0f172a;
+      color: #ffffff;
+      border-color: #0f172a;
+    }
+
+    /* Form Controls */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12px; font-weight: 600; color: var(--ink-muted); }
+    .field input, .field select, .field textarea {
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      outline: 2px solid #93c5fd;
+      border-color: var(--accent);
+    }
+    .field textarea { font-family: var(--font-mono); font-size: 12.5px; resize: vertical; }
+
+    /* Buffer Bars */
+    .buffer-row { margin-top: 14px; }
+    .buffer-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 5px; }
+    .progress-track {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease, background 0.25s ease;
+    }
+
+    /* Chart Wrapper */
+    .chart-box {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+
+    /* Subtabs for Tool 2 */
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .subtab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .subpanel { display: none; }
+    .subpanel.active { display: block; }
+
+    /* Code Block */
+    pre.code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      overflow-x: auto;
+      line-height: 1.55;
+      max-height: 400px;
+    }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-alt); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-subtle); }
+    tr:last-child td { border-bottom: none; }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--ok-soft); color: var(--ok); }
+    .pill-warn { background: var(--warn-soft); color: var(--warn); }
+    .pill-danger { background: var(--danger-soft); color: var(--danger); }
+    .pill-neutral { background: var(--accent-soft); color: var(--accent); }
+
+    .footer {
+      max-width: 1280px;
+      margin: 24px auto 40px;
+      padding: 16px 24px 0;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark">TM</div>
+        <div>
+          <div class="brand-title">Thales Martins</div>
+          <div class="brand-sub">Analista Operacional • Controle, KPIs & Automação Logística</div>
+        </div>
+      </div>
+      <nav class="nav-tabs" aria-label="Navegação principal">
+        <button class="nav-btn active" data-view="overview">Visão Geral</button>
+        <button class="nav-btn" data-view="projection">Painel de Projeção & PPH</button>
+        <button class="nav-btn" data-view="audit">Rastreio SQL & Conciliador</button>
+        <a class="nav-link-ext" href="https://www.linkedin.com/in/thales-martins-94532922b/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="compliance-strip">
+    <strong>Ambiente de Demonstração (Dados Sanitizados):</strong> Todos os volumes, metas, identificadores de pacotes e esquemas SQL são 100% fictícios, preservando integralmente informações confidenciais corporativas.
+  </div>
+
+  <main class="container">
+
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <section id="view-overview" class="view active">
+      <div class="hero">
+        <div>
+          <span class="hero-tag">Portfólio Técnico • Operações Logísticas</span>
+          <h1>Ferramentas de Decisão Rápida para Hubs de Alto Volume</h1>
+          <p>
+            Soluções desenvolvidas para reduzir o tempo entre a identificação de desvios operacionais e a ação no piso.
+            Construídas em arquitetura leve (HTML5, JavaScript e SQL BigQuery) para rodar localmente sem dependência de infraestrutura complexa.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="switchView('projection')">Abrir Painel de Projeção & PPH</button>
+            <button class="btn" onclick="switchView('audit')">Abrir Rastreio SQL & Conciliador</button>
+            <a class="btn" href="https://www.linkedin.com/in/thales-martins-94532922b/" target="_blank" rel="noopener noreferrer">Ver Perfil no LinkedIn ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom: 20px;">
+        <div class="kpi status-neutral">
+          <div class="kpi-label">Foco Operacional</div>
+          <div class="kpi-val" style="font-size: 20px;">PPH, Backlog & SLA</div>
+          <div class="kpi-meta">Projeção de fechamento e dimensionamento dinâmico de headcount por turno.</div>
+        </div>
+        <div class="kpi status-ok">
+          <div class="kpi-label">Rastreabilidade SQL</div>
+          <div class="kpi-val" style="font-size: 20px;">BigQuery + RegEx</div>
+          <div class="kpi-meta">Geração automática de consultas com UNNEST e QUALIFY para auditoria de último bipe.</div>
+        </div>
+        <div class="kpi status-warn">
+          <div class="kpi-label">Arquitetura</div>
+          <div class="kpi-val" style="font-size: 20px;">Zero-Backend</div>
+          <div class="kpi-meta">Execução instantânea no navegador com persistência isolada por turno (AM / PM / SD).</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">1. Painel de Projeção Operacional (Multi-Turno)</h2>
+              <p class="card-subtitle">Monitoramento tático de produtividade, buffers de esteira e cálculo reverso de efetivo</p>
+            </div>
+            <span class="pill pill-neutral">Interativo</span>
+          </div>
+          <p style="font-size: 13.5px; color: var(--ink-muted); margin-bottom: 12px;">
+            Permite acompanhar o ritmo hora a hora de operações de triagem (<em>sorting</em>) com troca isolada entre turnos (AM, PM, SD).
+            Plota a curva de PPH real e média móvel contra a meta configurável e calcula automaticamente quantos colaboradores adicionais são necessários para absorver o volume restante antes do horário de corte.
+          </p>
+          <div class="badge-row">
+            <span class="badge">Chart.js (Curva de Tendência)</span>
+            <span class="badge">Calculadora Reversa de HC</span>
+            <span class="badge">Buffers Linha A / B</span>
+            <span class="badge">LocalStorage por Turno</span>
+          </div>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-primary btn-sm" onclick="switchView('projection')">Testar Ferramenta →</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">2. Rastreio de Checkpoints & Conciliador de Contêineres</h2>
+              <p class="card-subtitle">Extração em lote, geração dinâmica de BigQuery SQL e auditoria de fechamento</p>
+            </div>
+            <span class="pill pill-ok">3 Módulos</span>
+          </div>
+          <p style="font-size: 13.5px; color: var(--ink-muted); margin-bottom: 12px;">
+            Elimina o trabalho manual de formatar listas de pacotes recebidas em e-mails ou relatórios de exceção.
+            Extrai IDs únicos via expressão regular, gera a query pronta para capturar o último bipe no BigQuery e concilia divergências de fechamento (<code>auto-close</code> e <code>missing-units</code>) com exportação CSV.
+          </p>
+          <div class="badge-row">
+            <span class="badge">BigQuery UNNEST + QUALIFY</span>
+            <span class="badge">Extrator RegEx</span>
+            <span class="badge">Conciliação de Fechamento</span>
+            <span class="badge">Exportação CSV</span>
+          </div>
+          <div style="margin-top: 16px;">
+            <button class="btn btn-primary btn-sm" onclick="switchView('audit')">Testar Ferramenta →</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: PROJECTION DASHBOARD ==================== -->
+    <section id="view-projection" class="view">
+      <div class="shift-bar">
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span style="font-size:13px; font-weight:700; color:var(--ink-muted);">TURNO ATIVO (Estado Isolado):</span>
+          <div class="shift-group">
+            <button class="shift-pill active" data-shift="AM">Turno AM</button>
+            <button class="shift-pill" data-shift="PM">Turno PM</button>
+            <button class="shift-pill" data-shift="SD">Turno SD</button>
+          </div>
+          <span id="shift-unit-label" class="badge">Unidade: HUB-DEMO-01</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="loadSampleShift()">Carregar Cenário Exemplo</button>
+          <button class="btn btn-sm" onclick="resetCurrentShift()">Resetar Turno</button>
+        </div>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid-4" style="margin-bottom: 18px;">
+        <div id="kpi-pph-card" class="kpi status-neutral">
+          <div class="kpi-label">PPH Atual (Real)</div>
+          <div id="kpi-pph" class="kpi-val">0</div>
+          <div id="kpi-pph-meta" class="kpi-meta">Meta: 270 pcs/h·colab</div>
+        </div>
+        <div id="kpi-proj-card" class="kpi status-neutral">
+          <div class="kpi-label">Projeção de Fechamento</div>
+          <div id="kpi-proj" class="kpi-val">0</div>
+          <div id="kpi-proj-meta" class="kpi-meta">0% do volume planejado</div>
+        </div>
+        <div id="kpi-hc-card" class="kpi status-neutral">
+          <div class="kpi-label">Headcount Necessário (Reverso)</div>
+          <div id="kpi-hc" class="kpi-val">0</div>
+          <div id="kpi-hc-meta" class="kpi-meta">Para bater 100% no prazo</div>
+        </div>
+        <div id="kpi-buf-card" class="kpi status-neutral">
+          <div class="kpi-label">Buffer Acumulado (Linhas A+B)</div>
+          <div id="kpi-buf" class="kpi-val">0</div>
+          <div id="kpi-buf-meta" class="kpi-meta">Capacidade nominal: 4.000 pcs</div>
+        </div>
+      </div>
+
+      <div class="grid-ops">
+        <!-- Left Controls -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Parâmetros do Turno (<span id="lbl-shift">AM</span>)</h2>
+              <p class="card-subtitle">Altere os valores para recalcular a projeção ao vivo</p>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="inp-target-vol">Volume Planejado (pcs)</label>
+              <input id="inp-target-vol" type="number" min="0" step="500" />
+            </div>
+            <div class="field">
+              <label for="inp-done-vol">Volume Processado (pcs)</label>
+              <input id="inp-done-vol" type="number" min="0" step="100" />
+            </div>
+            <div class="field">
+              <label for="inp-hc">Headcount Alocado</label>
+              <input id="inp-hc" type="number" min="1" step="1" />
+            </div>
+            <div class="field">
+              <label for="inp-pph-target">Meta PPH (Sorting)</label>
+              <input id="inp-pph-target" type="number" min="50" step="10" />
+            </div>
+            <div class="field">
+              <label for="inp-elapsed">Horas Decorridas</label>
+              <input id="inp-elapsed" type="number" min="0.5" max="12" step="0.5" />
+            </div>
+            <div class="field">
+              <label for="inp-remaining">Horas Restantes</label>
+              <input id="inp-remaining" type="number" min="0.5" max="12" step="0.5" />
+            </div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 16px 0;" />
+
+          <div style="font-size:13px; font-weight:700; margin-bottom:10px;">Monitoramento de Buffers de Esteira</div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="inp-buf-a">Buffer Linha A (pcs)</label>
+              <input id="inp-buf-a" type="number" min="0" step="50" />
+            </div>
+            <div class="field">
+              <label for="inp-buf-b">Buffer Linha B (pcs)</label>
+              <input id="inp-buf-b" type="number" min="0" step="50" />
+            </div>
+          </div>
+
+          <div class="buffer-row">
+            <div class="buffer-head">
+              <span>Ocupação Linha A (Cap. 2.000)</span>
+              <span id="buf-a-pct">0%</span>
+            </div>
+            <div class="progress-track"><div id="buf-a-bar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+
+          <div class="buffer-row">
+            <div class="buffer-head">
+              <span>Ocupação Linha B (Cap. 2.000)</span>
+              <span id="buf-b-pct">0%</span>
+            </div>
+            <div class="progress-track"><div id="buf-b-bar" class="progress-fill" style="width:0%"></div></div>
+          </div>
+
+          <hr style="border:none; border-top:1px solid var(--border); margin: 16px 0;" />
+
+          <div style="font-size:13px; font-weight:700; margin-bottom:8px;">Registrar Apontamento na Curva Horária</div>
+          <div style="display:flex; gap:8px;">
+            <input id="inp-snap-hour" type="text" placeholder="Ex: 09:00" style="width:95px; padding:8px; border:1px solid var(--border-strong); border-radius:6px; font-size:13px;" />
+            <input id="inp-snap-pph" type="number" placeholder="PPH medido" style="flex:1; padding:8px; border:1px solid var(--border-strong); border-radius:6px; font-size:13px;" />
+            <button class="btn btn-primary btn-sm" onclick="addHourlyPoint()">+ Plotar</button>
+          </div>
+        </div>
+
+        <!-- Right Chart & Analysis -->
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Curva de Produtividade (PPH) & Média Móvel</h2>
+                <p class="card-subtitle">Comparativo contínuo entre PPH real, média móvel (3 períodos) e linha de meta</p>
+              </div>
+              <span class="badge">Visualização em Linhas</span>
+            </div>
+            <div class="chart-box">
+              <canvas id="pphChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Diagnóstico Tático & Plano de Ação Sugerido</h2>
+                <p class="card-subtitle">Leitura automática baseada no saldo restante, ritmo atual e buffers</p>
+              </div>
+            </div>
+            <div id="tactical-summary" style="font-size:13.5px; color:var(--ink-muted); line-height:1.65;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: SQL & RECONCILER ==================== -->
+    <section id="view-audit" class="view">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Central de Auditoria: Extrator, Gerador SQL BigQuery & Conciliador</h2>
+            <p class="card-subtitle">Fluxo ponta a ponta para rastreio de último bipe e divergências de fechamento de contêineres</p>
+          </div>
+        </div>
+
+        <div class="subtabs">
+          <button class="subtab-btn active" data-sub="extractor">1. Extrator de IDs</button>
+          <button class="subtab-btn" data-sub="sqlgen">2. Gerador SQL (BigQuery)</button>
+          <button class="subtab-btn" data-sub="reconciler">3. Conciliador de Fechamento</button>
+        </div>
+
+        <!-- SUBTAB 1: EXTRACTOR -->
+        <div id="sub-extractor" class="subpanel active">
+          <div class="grid-2">
+            <div class="field">
+              <label for="raw-text">Cole aqui e-mails, logs ou relatórios brutos contendo códigos de rastreio</label>
+              <textarea id="raw-text" rows="10" placeholder="Exemplo: Pacote PKG-2026001045 pendente na doca 3; verificar também PKG-2026001088 e 44901234881..."></textarea>
+              <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="extractIds()">Extrair & Higienizar IDs</button>
+                <button class="btn btn-sm" onclick="loadSampleRawText()">Carregar Texto Exemplo</button>
+                <button class="btn btn-sm" onclick="document.getElementById('raw-text').value=''; extractIds();">Limpar</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>IDs Únicos Extraídos (<span id="id-count">0</span> registros)</label>
+              <textarea id="clean-ids" rows="10" readonly placeholder="Os códigos higienizados aparecerão aqui..."></textarea>
+              <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-sm" onclick="sendIdsToSql()">Enviar para Gerador SQL →</button>
+                <button class="btn btn-sm" onclick="copyText('clean-ids', this)">Copiar Lista</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: SQL GENERATOR -->
+        <div id="sub-sqlgen" class="subpanel">
+          <div class="grid-3" style="margin-bottom: 14px;">
+            <div class="field">
+              <label for="sql-hub">Código da Unidade (Sanitizado)</label>
+              <input id="sql-hub" type="text" value="HUB-DEMO-01" oninput="generateBigQuery()" />
+            </div>
+            <div class="field">
+              <label for="sql-days">Janela de Busca (Dias)</label>
+              <select id="sql-days" onchange="generateBigQuery()">
+                <option value="3">Últimos 3 dias</option>
+                <option value="7" selected>Últimos 7 dias</option>
+                <option value="15">Últimos 15 dias</option>
+                <option value="30">Últimos 30 dias</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sql-mode">Tipo de Consulta</label>
+              <select id="sql-mode" onchange="generateBigQuery()">
+                <option value="last_scan" selected>Último Bipe / Checkpoint (QUALIFY)</option>
+                <option value="container_audit">Auditoria de Fechamento de Contêiner</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:12.5px; font-weight:600; color:var(--ink-muted);">Query BigQuery Pronta (Tabelas Fictícias Sanitizadas)</span>
+            <button class="btn btn-primary btn-sm" onclick="copyPre('sql-output', this)">Copiar SQL</button>
+          </div>
+          <pre id="sql-output" class="code-box"></pre>
+        </div>
+
+        <!-- SUBTAB 3: RECONCILER -->
+        <div id="sub-reconciler" class="subpanel">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="loadSampleReconciliation()">Carregar Lote de Exemplo</button>
+              <button class="btn btn-sm" onclick="exportReconcileCsv()">Exportar Resultado (.CSV)</button>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <label for="rec-filter" style="font-size:12.5px; font-weight:600; color:var(--ink-muted);">Filtrar status:</label>
+              <select id="rec-filter" onchange="renderReconcileTable()" style="padding:6px 10px; border:1px solid var(--border-strong); border-radius:6px; font-size:12.5px;">
+                <option value="ALL">Todos</option>
+                <option value="auto-close-with-missing-units">Faltantes (Missing Units)</option>
+                <option value="auto-close">Auto-Close</option>
+                <option value="close">Fechamento OK (Close)</option>
+                <option value="pendente">Pendente de Bipe</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-4" style="margin-bottom: 16px;">
+            <div class="kpi status-neutral">
+              <div class="kpi-label">Total Auditado</div>
+              <div id="rec-total" class="kpi-val">0</div>
+            </div>
+            <div class="kpi status-ok">
+              <div class="kpi-label">Fechamento OK</div>
+              <div id="rec-ok" class="kpi-val">0</div>
+            </div>
+            <div class="kpi status-warn">
+              <div class="kpi-label">Auto-Close</div>
+              <div id="rec-auto" class="kpi-val">0</div>
+            </div>
+            <div class="kpi status-danger">
+              <div class="kpi-label">Divergências / Pendentes</div>
+              <div id="rec-miss" class="kpi-val">0</div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Pacote / ID</th>
+                  <th>Contêiner</th>
+                  <th>Linha</th>
+                  <th>Último Bipe</th>
+                  <th>Tipo de Fechamento</th>
+                  <th>Ação Recomendada</th>
+                </tr>
+              </thead>
+              <tbody id="rec-tbody">
+                <tr>
+                  <td colspan="6" style="text-align:center; color:var(--ink-subtle); padding:24px;">
+                    Clique em <strong>Carregar Lote de Exemplo</strong> para simular a conciliação de fechamentos.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div><strong>Thales Martins</strong> • Analista Operacional • <a href="https://www.linkedin.com/in/thales-martins-94532922b/" target="_blank" rel="noopener noreferrer">LinkedIn</a> • Portfólio de Automação & Analytics</div>
+    <div>Dados sintéticos sanitizados • Nenhum dado confidencial corporativo exposto</div>
+  </footer>
+
+  <script>
+    // ==================== NAVIGATION ====================
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+      const target = document.getElementById('view-' + viewId);
+      if (target) target.classList.add('active');
+      if (viewId === 'projection') {
+        setTimeout(() => { if (pphChart) pphChart.resize(); }, 50);
+      }
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    document.querySelectorAll('.subtab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subtab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.subpanel').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('sub-' + btn.dataset.sub).classList.add('active');
+      });
+    });
+
+    // ==================== TOOL 1: MULTI-SHIFT PROJECTION ====================
+    const DEFAULT_SHIFTS = {
+      AM: {
+        targetVol: 48000,
+        doneVol: 27400,
+        hc: 24,
+        pphTarget: 270,
+        elapsed: 4.5,
+        remaining: 3.5,
+        bufA: 1240,
+        bufB: 820,
+        history: [
+          { hour: '04:00', pph: 242 },
+          { hour: '05:00', pph: 258 },
+          { hour: '06:00', pph: 266 },
+          { hour: '07:00', pph: 274 },
+          { hour: '08:00', pph: 261 }
+        ]
+      },
+      PM: {
+        targetVol: 54000,
+        doneVol: 21800,
+        hc: 26,
+        pphTarget: 270,
+        elapsed: 3.0,
+        remaining: 5.0,
+        bufA: 1680,
+        bufB: 1410,
+        history: [
+          { hour: '14:00', pph: 255 },
+          { hour: '15:00', pph: 278 },
+          { hour: '16:00', pph: 281 }
+        ]
+      },
+      SD: {
+        targetVol: 32000,
+        doneVol: 19500,
+        hc: 18,
+        pphTarget: 270,
+        elapsed: 4.0,
+        remaining: 2.5,
+        bufA: 640,
+        bufB: 490,
+        history: [
+          { hour: '23:00', pph: 268 },
+          { hour: '00:00', pph: 275 },
+          { hour: '01:00', pph: 272 },
+          { hour: '02:00', pph: 284 }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = 'tm_ops_portfolio_shifts_v1';
+    let currentShift = 'AM';
+    let shiftData = loadAllShifts();
+    let pphChart = null;
+
+    function loadAllShifts() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_SHIFTS));
+    }
+
+    function saveAllShifts() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(shiftData)); } catch (e) {}
+    }
+
+    function bindShiftInputs() {
+      const s = shiftData[currentShift];
+      document.getElementById('lbl-shift').textContent = currentShift;
+      document.getElementById('inp-target-vol').value = s.targetVol;
+      document.getElementById('inp-done-vol').value = s.doneVol;
+      document.getElementById('inp-hc').value = s.hc;
+      document.getElementById('inp-pph-target').value = s.pphTarget;
+      document.getElementById('inp-elapsed').value = s.elapsed;
+      document.getElementById('inp-remaining').value = s.remaining;
+      document.getElementById('inp-buf-a').value = s.bufA;
+      document.getElementById('inp-buf-b').value = s.bufB;
+      recalcProjection();
+    }
+
+    function readInputsIntoState() {
+      const s = shiftData[currentShift];
+      s.targetVol = Math.max(0, Number(document.getElementById('inp-target-vol').value) || 0);
+      s.doneVol = Math.max(0, Number(document.getElementById('inp-done-vol').value) || 0);
+      s.hc = Math.max(1, Number(document.getElementById('inp-hc').value) || 1);
+      s.pphTarget = Math.max(1, Number(document.getElementById('inp-pph-target').value) || 270);
+      s.elapsed = Math.max(0.5, Number(document.getElementById('inp-elapsed').value) || 0.5);
+      s.remaining = Math.max(0.5, Number(document.getElementById('inp-remaining').value) || 0.5);
+      s.bufA = Math.max(0, Number(document.getElementById('inp-buf-a').value) || 0);
+      s.bufB = Math.max(0, Number(document.getElementById('inp-buf-b').value) || 0);
+      saveAllShifts();
+      recalcProjection();
+    }
+
+    ['inp-target-vol','inp-done-vol','inp-hc','inp-pph-target','inp-elapsed','inp-remaining','inp-buf-a','inp-buf-b'].forEach(id => {
+      document.getElementById(id).addEventListener('input', readInputsIntoState);
+    });
+
+    document.querySelectorAll('.shift-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.shift-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentShift = btn.dataset.shift;
+        bindShiftInputs();
+      });
+    });
+
+    function loadSampleShift() {
+      shiftData[currentShift] = JSON.parse(JSON.stringify(DEFAULT_SHIFTS[currentShift]));
+      saveAllShifts();
+      bindShiftInputs();
+    }
+
+    function resetCurrentShift() {
+      shiftData[currentShift] = {
+        targetVol: 40000, doneVol: 0, hc: 20, pphTarget: 270,
+        elapsed: 1.0, remaining: 7.0, bufA: 0, bufB: 0, history: []
+      };
+      saveAllShifts();
+      bindShiftInputs();
+    }
+
+    function addHourlyPoint() {
+      const hour = document.getElementById('inp-snap-hour').value.trim();
+      const pph = Number(document.getElementById('inp-snap-pph').value);
+      if (!hour || !pph || pph <= 0) return;
+      shiftData[currentShift].history.push({ hour, pph });
+      document.getElementById('inp-snap-hour').value = '';
+      document.getElementById('inp-snap-pph').value = '';
+      saveAllShifts();
+      recalcProjection();
+    }
+
+    function fmtNum(n) {
+      return Math.round(n).toLocaleString('pt-BR');
+    }
+
+    function setCardStatus(elId, status) {
+      const el = document.getElementById(elId);
+      el.classList.remove('status-ok', 'status-warn', 'status-danger', 'status-neutral');
+      el.classList.add('status-' + status);
+    }
+
+    function recalcProjection() {
+      const s = shiftData[currentShift];
+      const currentPph = s.doneVol / (s.hc * s.elapsed);
+      const projectedVol = s.doneVol + (currentPph * s.hc * s.remaining);
+      const pctProj = s.targetVol > 0 ? (projectedVol / s.targetVol) * 100 : 100;
+      const remainingVol = Math.max(0, s.targetVol - s.doneVol);
+
+      // Reverse Headcount Calculator: HC needed at target PPH (or current PPH if higher? Use target PPH as standard capacity)
+      const effectivePphForPlan = s.pphTarget;
+      const hcNeeded = remainingVol > 0 ? Math.ceil(remainingVol / (effectivePphForPlan * s.remaining)) : 0;
+      const hcDelta = hcNeeded - s.hc;
+
+      // KPI 1: PPH
+      document.getElementById('kpi-pph').textContent = fmtNum(currentPph);
+      const pphDiff = currentPph - s.pphTarget;
+      document.getElementById('kpi-pph-meta').textContent =
+        `Meta: ${fmtNum(s.pphTarget)} (${pphDiff >= 0 ? '+' : ''}${fmtNum(pphDiff)} pcs/h)`;
+      setCardStatus('kpi-pph-card', currentPph >= s.pphTarget ? 'ok' : currentPph >= s.pphTarget * 0.92 ? 'warn' : 'danger');
+
+      // KPI 2: Projection
+      document.getElementById('kpi-proj').textContent = fmtNum(projectedVol);
+      document.getElementById('kpi-proj-meta').textContent =
+        `${pctProj.toFixed(1)}% da meta (${fmtNum(s.targetVol)} pcs)`;
+      setCardStatus('kpi-proj-card', pctProj >= 100 ? 'ok' : pctProj >= 93 ? 'warn' : 'danger');
+
+      // KPI 3: Reverse HC
+      document.getElementById('kpi-hc').textContent = `${hcNeeded} colab.`;
+      document.getElementById('kpi-hc-meta').textContent =
+        hcDelta > 0 ? `Déficit de +${hcDelta} pessoa(s) à meta de ${s.pphTarget} PPH`
+        : hcDelta < 0 ? `Folga de ${Math.abs(hcDelta)} pessoa(s) sobre a demanda`
+        : 'Efetivo exatamente alinhado à demanda';
+      setCardStatus('kpi-hc-card', hcDelta <= 0 ? 'ok' : hcDelta <= 3 ? 'warn' : 'danger');
+
+      // KPI 4: Buffers
+      const totalBuf = s.bufA + s.bufB;
+      const bufPctA = Math.min(100, (s.bufA / 2000) * 100);
+      const bufPctB = Math.min(100, (s.bufB / 2000) * 100);
+      document.getElementById('kpi-buf').textContent = fmtNum(totalBuf);
+      document.getElementById('kpi-buf-meta').textContent = `Linha A: ${fmtNum(s.bufA)} | Linha B: ${fmtNum(s.bufB)}`;
+      setCardStatus('kpi-buf-card', totalBuf < 2400 ? 'ok' : totalBuf < 3200 ? 'warn' : 'danger');
+
+      const barA = document.getElementById('buf-a-bar');
+      const barB = document.getElementById('buf-b-bar');
+      barA.style.width = bufPctA + '%';
+      barB.style.width = bufPctB + '%';
+      barA.style.background = bufPctA >= 85 ? 'var(--danger)' : bufPctA >= 65 ? 'var(--warn)' : 'var(--accent)';
+      barB.style.background = bufPctB >= 85 ? 'var(--danger)' : bufPctB >= 65 ? 'var(--warn)' : 'var(--accent)';
+      document.getElementById('buf-a-pct').textContent = bufPctA.toFixed(0) + '%';
+      document.getElementById('buf-b-pct').textContent = bufPctB.toFixed(0) + '%';
+
+      // Tactical Summary
+      const gapVol = Math.round(projectedVol - s.targetVol);
+      let summaryHtml = `<strong>Saldo restante no turno ${currentShift}:</strong> ${fmtNum(remainingVol)} peças para processar em ${s.remaining}h.<br/>`;
+      if (gapVol >= 0) {
+        summaryHtml += `• No ritmo atual (${fmtNum(currentPph)} PPH), o turno fecha com superávit estimado de <strong>+${fmtNum(gapVol)} peças</strong> acima do planejado.<br/>`;
+      } else {
+        summaryHtml += `• No ritmo atual (${fmtNum(currentPph)} PPH), há risco de backlog residual de <strong>${fmtNum(Math.abs(gapVol))} peças</strong>. `;
+        summaryHtml += `Para zerar o desvio mantendo PPH de ${s.pphTarget}, recomenda-se <strong>alocar +${Math.max(0, hcDelta)} colaborador(es)</strong> ou elevar o PPH médio da equipe atual para <strong>${fmtNum(remainingVol / (s.hc * s.remaining))}</strong>.<br/>`;
+      }
+      if (bufPctA >= 80 || bufPctB >= 80) {
+        summaryHtml += `• <strong>Alerta de Fluxo:</strong> Buffer acima de 80% detectado (${bufPctA >= 80 ? 'Linha A' : ''}${bufPctA >= 80 && bufPctB >= 80 ? ' e ' : ''}${bufPctB >= 80 ? 'Linha B' : ''}). Priorizar balanceamento de postos de escoamento.`;
+      } else {
+        summaryHtml += `• <strong>Buffers sob controle:</strong> Linhas A e B operando dentro da faixa segura de acúmulo.`;
+      }
+      document.getElementById('tactical-summary').innerHTML = summaryHtml;
+
+      renderPphChart();
+    }
+
+    function renderPphChart() {
+      const s = shiftData[currentShift];
+      const labels = s.history.map(h => h.hour);
+      const values = s.history.map(h => h.pph);
+      const movingAvg = values.map((_, idx) => {
+        const start = Math.max(0, idx - 2);
+        const slice = values.slice(start, idx + 1);
+        return Math.round(slice.reduce((a, b) => a + b, 0) / slice.length);
+      });
+      const targetLine = labels.map(() => s.pphTarget);
+
+      const ctx = document.getElementById('pphChart').getContext('2d');
+      if (pphChart) pphChart.destroy();
+
+      pphChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'PPH Real (Apontado)',
+              data: values,
+              borderColor: '#1d4ed8',
+              backgroundColor: 'rgba(29, 78, 216, 0.08)',
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointBackgroundColor: '#1d4ed8',
+              tension: 0.25,
+              fill: true
+            },
+            {
+              label: 'Média Móvel (3h)',
+              data: movingAvg,
+              borderColor: '#047857',
+              borderWidth: 2,
+              pointRadius: 2,
+              tension: 0.3,
+              fill: false
+            },
+            {
+              label: `Meta (${s.pphTarget} PPH)`,
+              data: targetLine,
+              borderColor: '#b91c1c',
+              borderWidth: 1.8,
+              borderDash: [6, 5],
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { position: 'top', labels: { boxWidth: 14, font: { size: 12 } } }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              suggestedMin: Math.max(100, s.pphTarget - 60),
+              suggestedMax: s.pphTarget + 50,
+              grid: { color: '#e2e8f0' }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // ==================== TOOL 2: EXTRACTOR, SQL GEN & RECONCILER ====================
+    let extractedIds = ['PKG-2026001045', 'PKG-2026001088', 'PKG-2026001120', 'PKG-2026001194', 'PKG-2026001251'];
+
+    function loadSampleRawText() {
+      const sample = `Bom dia time, favor verificar os pacotes sem fechamento na onda AM:
+- PKG-2026001045 (Linha A - sem bipe há 3h)
+- PKG-2026001088 e PKG-2026001120 relatados na conferência
+Duplicado na planilha: PKG-2026001045
+Também incluir os códigos numéricos: 44908123451, 44908123992 e PKG-2026001194.`;
+      document.getElementById('raw-text').value = sample;
+      extractIds();
+    }
+
+    function extractIds() {
+      const raw = document.getElementById('raw-text').value || '';
+      const matches = raw.match(/\b(?:PKG-\d{8,12}|\d{10,13})\b/gi) || [];
+      const unique = [...new Set(matches.map(m => m.toUpperCase()))];
+      extractedIds = unique;
+      document.getElementById('id-count').textContent = unique.length;
+      document.getElementById('clean-ids').value = unique.join('\n');
+      generateBigQuery();
+    }
+
+    function sendIdsToSql() {
+      if (extractedIds.length === 0) {
+        loadSampleRawText();
+      }
+      document.querySelector('[data-sub="sqlgen"]').click();
+      generateBigQuery();
+    }
+
+    function generateBigQuery() {
+      const hub = (document.getElementById('sql-hub').value || 'HUB-DEMO-01').replace(/[^A-Z0-9_-]/gi, '');
+      const days = document.getElementById('sql-days').value || '7';
+      const mode = document.getElementById('sql-mode').value;
+      const list = extractedIds.length ? extractedIds : ['PKG-2026001045', 'PKG-2026001088', 'PKG-2026001120'];
+      const formattedList = list.map(id => `    '${id}'`).join(',\n');
+
+      let sql = '';
+      if (mode === 'last_scan') {
+        sql = `-- Query sanitizada gerada automaticamente (BigQuery Standard SQL)
+WITH target_packages AS (
+  SELECT package_id
+  FROM UNNEST([
+${formattedList}
+  ]) AS package_id
+),
+latest_scan AS (
+  SELECT
+    ev.package_id,
+    ev.checkpoint_type,
+    ev.station_id,
+    ev.container_id,
+    DATETIME(ev.event_timestamp, 'America/Sao_Paulo') AS ultimo_bipe_local,
+    TIMESTAMP_DIFF(CURRENT_TIMESTAMP(), ev.event_timestamp, MINUTE) AS min_parado
+  FROM \`analytics_logistics.operations.fct_package_events\` AS ev
+  INNER JOIN target_packages AS tp ON ev.package_id = tp.package_id
+  WHERE ev.event_date >= DATE_SUB(CURRENT_DATE('America/Sao_Paulo'), INTERVAL ${days} DAY)
+    AND ev.hub_code = '${hub}'
+  QUALIFY ROW_NUMBER() OVER (PARTITION BY ev.package_id ORDER BY ev.event_timestamp DESC) = 1
+)
+SELECT
+  tp.package_id,
+  COALESCE(ls.checkpoint_type, 'NAO_ENCONTRADO') AS ultimo_checkpoint,
+  ls.station_id,
+  ls.container_id,
+  ls.ultimo_bipe_local,
+  ls.min_parado
+FROM target_packages AS tp
+LEFT JOIN latest_scan AS ls ON tp.package_id = ls.package_id
+ORDER BY ls.min_parado DESC NULLS FIRST;`;
+      } else {
+        sql = `-- Auditoria de Fechamento de Contêineres (BigQuery Standard SQL)
+WITH target_packages AS (
+  SELECT package_id
+  FROM UNNEST([
+${formattedList}
+  ]) AS package_id
+)
+SELECT
+  tp.package_id,
+  c.container_id,
+  c.sorting_line,
+  c.closure_type,
+  DATETIME(c.closed_at, 'America/Sao_Paulo') AS fechado_em,
+  c.expected_units,
+  c.scanned_units
+FROM target_packages AS tp
+LEFT JOIN \`analytics_logistics.operations.fct_container_closures\` AS c
+  ON tp.package_id = c.package_id
+  AND c.closure_date >= DATE_SUB(CURRENT_DATE('America/Sao_Paulo'), INTERVAL ${days} DAY)
+  AND c.hub_code = '${hub}'
+ORDER BY c.closure_type DESC, fechado_em DESC;`;
+      }
+
+      document.getElementById('sql-output').textContent = sql;
+    }
+
+    function copyText(elId, btn) {
+      const text = document.getElementById(elId).value;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => flashBtn(btn, 'Copiado!'));
+    }
+
+    function copyPre(elId, btn) {
+      const text = document.getElementById(elId).textContent;
+      if (!text) return;
+      navigator.clipboard.writeText(text).then(() => flashBtn(btn, 'SQL Copiado!'));
+    }
+
+    function flashBtn(btn, msg) {
+      const orig = btn.textContent;
+      btn.textContent = msg;
+      setTimeout(() => btn.textContent = orig, 1400);
+    }
+
+    // Reconciler
+    let reconcileRows = [];
+
+    function loadSampleReconciliation() {
+      reconcileRows = [
+        { id: 'PKG-2026001045', container: 'CNT-A104', line: 'Linha A', lastScan: '07:42', status: 'auto-close-with-missing-units', action: 'Auditar gaiola física e acionar liderança da Linha A' },
+        { id: 'PKG-2026001088', container: 'CNT-A104', line: 'Linha A', lastScan: '07:55', status: 'close', action: 'Fluxo regular — liberado para expedição' },
+        { id: 'PKG-2026001120', container: 'CNT-B219', line: 'Linha B', lastScan: '08:11', status: 'auto-close', action: 'Validar etiqueta de lote antes do carregamento' },
+        { id: 'PKG-2026001194', container: 'CNT-B219', line: 'Linha B', lastScan: '08:14', status: 'close', action: 'Fluxo regular — liberado para expedição' },
+        { id: 'PKG-2026001251', container: '—', line: 'Triagem', lastScan: '05:19', status: 'pendente', action: 'Varredura em buffer de rejeito / zona de exceção' },
+        { id: '44908123451', container: 'CNT-A109', line: 'Linha A', lastScan: '08:28', status: 'auto-close-with-missing-units', action: 'Conferir divergência de unidade na doca 04' },
+        { id: '44908123992', container: 'CNT-B224', line: 'Linha B', lastScan: '08:35', status: 'close', action: 'Fluxo regular — liberado para expedição' }
+      ];
+      renderReconcileTable();
+    }
+
+    function renderReconcileTable() {
+      const filter = document.getElementById('rec-filter').value;
+      const total = reconcileRows.length;
+      const okCount = reconcileRows.filter(r => r.status === 'close').length;
+      const autoCount = reconcileRows.filter(r => r.status === 'auto-close').length;
+      const missCount = reconcileRows.filter(r => r.status === 'auto-close-with-missing-units' || r.status === 'pendente').length;
+
+      document.getElementById('rec-total').textContent = total;
+      document.getElementById('rec-ok').textContent = okCount;
+      document.getElementById('rec-auto').textContent = autoCount;
+      document.getElementById('rec-miss').textContent = missCount;
+
+      const filtered = filter === 'ALL' ? reconcileRows : reconcileRows.filter(r => r.status === filter);
+      const tbody = document.getElementById('rec-tbody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--ink-subtle); padding:20px;">Nenhum registro para o filtro selecionado.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(r => {
+        const pillClass = r.status === 'close' ? 'pill-ok'
+          : r.status === 'auto-close' ? 'pill-warn'
+          : 'pill-danger';
+        return `<tr>
+          <td><code style="font-family:var(--font-mono); font-weight:600;">${r.id}</code></td>
+          <td>${r.container}</td>
+          <td>${r.line}</td>
+          <td>${r.lastScan}</td>
+          <td><span class="pill ${pillClass}">${r.status}</span></td>
+          <td>${r.action}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function exportReconcileCsv() {
+      if (!reconcileRows.length) return;
+      const header = 'pacote_id,conteiner,linha,ultimo_bipe,status_fechamento,acao_recomendada\n';
+      const body = reconcileRows.map(r =>
+        `"${r.id}","${r.container}","${r.line}","${r.lastScan}","${r.status}","${r.action}"`
+      ).join('\n');
+      const blob = new Blob([header + body], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'conciliacao_fechamento_demo.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Initialize
+    bindShiftInputs();
+    generateBigQuery();
+  </script>
+</body>
+</html>
